@@ -1,56 +1,57 @@
-# Welcome to your Expo app 👋
+# FoodAdvisor
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Scan a food barcode to see its nutrition, get any worrying additives flagged and explained in plain English, and log what you eat to a daily calorie diary.
 
-## Get started
+<!-- Add 2–3 screenshots here: the scanner, a product page, and a product with flagged additives. -->
 
-1. Install dependencies
+## What it does
 
-   ```bash
-   npm install
-   ```
+- **Scans barcodes** (EAN-13, EAN-8, UPC-A/E, Code 128) with the phone camera and looks the product up in the [Open Food Facts](https://world.openfoodfacts.org/) database.
+- **Shows nutrition per 100 g**: calories, protein, carbs, sugars, fat, saturated fat, fibre and salt.
+- **Ingredient Watchdog**: checks the ingredients against a watchlist of 19 additives and ingredients (synthetic dyes, nitrites, BHA/BHT, artificial sweeteners, trans fats and more). Each one found gets a high, medium or low severity and a plain-English explanation, and the product is rated *Looks clean*, *Some concerns* or *Significant concerns*.
+- **Deeper analysis with Claude**: one tap sends the ingredient list to a Supabase Edge Function, which asks the Anthropic Claude API for a short assessment. The API key stays on the server, not in the app.
+- **Food diary**: log a scanned product, and the Today screen totals your calories against a daily goal. Entries are stored in Supabase.
 
-2. Start the app
+## Why I built it
 
-   ```bash
-   npx expo start
-   ```
+I kept checking squash, energy drinks and protein bars for sweeteners and additives, and no single app did both nutrition tracking and an ingredient check. So I built one.
 
-In the output, you'll find options to open the app in a
+## Tech
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+- React Native 0.81 with Expo SDK 54 and Expo Router, in TypeScript
+- Zustand for app state
+- Supabase: Postgres for the diary, plus a Deno Edge Function for the Claude call
+- Anthropic Claude API
+- Open Food Facts API
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```
+src/app/        screens: Today, Scanner, scan result
+src/services/   Open Food Facts client, ingredient watchdog, Supabase client
+src/store/      Zustand stores for scans and the diary
+supabase/       database migration and the analyze-ingredients Edge Function
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## Running it locally
 
-### Other setup steps
+```bash
+npm install
+npx expo start
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Then scan the QR code with the Expo Go app on your phone (the project targets Expo SDK 54).
 
-## Learn more
+Scanning and the watchdog work straight away. The diary and deeper analysis need a Supabase project:
 
-To learn more about developing your project with Expo, look at the following resources:
+1. Copy `.env.example` to `.env` and fill in your Supabase project URL and anon key.
+2. Run `supabase/migrations/0001_diary.sql` on your database.
+3. Deploy the function and give it an Anthropic key: `supabase functions deploy analyze-ingredients`, then `supabase secrets set ANTHROPIC_API_KEY=...`.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## What's next
 
-## Join the community
+- Accounts with Supabase Auth, replacing the current on-device ID, with row-level security tied to each user (the current database policies are open for development)
+- Choosing a serving size and meal when logging, instead of a fixed 100 g snack
+- Setting your own daily calorie and macro goals in the app
 
-Join our community of developers creating universal apps.
+## Author
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Odhran Jennings, final-year Computer Science at Ulster University · [odhran132.github.io](https://odhran132.github.io)

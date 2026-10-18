@@ -31,6 +31,7 @@ yarn-error.*
 *.pem
 
 # local env files
+.env
 .env*.local
 
 # typescript
@@ -41,3 +42,11 @@ example
 # generated native folders
 /ios
 /android
+
+# logs and OS junk
+*.log
+Thumbs.db
+
+# old Phase 2 drafts kept locally, superseded by src/
+/FoodAdvisor-Phase2-v2/
+/FoodAdvisor(p2)/
